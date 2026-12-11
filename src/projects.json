@@ -1,0 +1,51 @@
+{
+  "version": 1,
+  "author": { "name": "Sachin Kiran Shah", "github": "https://github.com/sachinksha" },
+  "projects": [
+    {
+      "id": "spicy-rummy",
+      "kind": "game",
+      "name": "Spicy Rummy",
+      "blurb": "13-card Indian rummy against bots or friends online.",
+      "url": "https://spicy-rummy.fly.dev",
+      "source": "https://github.com/sachinksha/spicy-rummy",
+      "show": true
+    },
+    {
+      "id": "ludo",
+      "kind": "game",
+      "name": "Ludo",
+      "blurb": "Classic Ludo with bots that each have a playing style, or friends by invite link.",
+      "url": "https://ludo-game-flame.vercel.app/",
+      "source": "https://github.com/sachinksha/ludo-game",
+      "show": true
+    },
+    {
+      "id": "star-hop",
+      "kind": "game",
+      "name": "Star Hop",
+      "blurb": "A marble race for 2 to 6 players, with shortcuts across the stars.",
+      "url": "https://star-hop-game.vercel.app/",
+      "source": "https://github.com/sachinksha/star-hop",
+      "show": true
+    },
+    {
+      "id": "foliopulse",
+      "kind": "tool",
+      "name": "FolioPulse",
+      "blurb": "Live stock portfolio tracker with risk levels, for Indian markets.",
+      "url": "https://foliopulse.streamlit.app/",
+      "source": "https://github.com/sachinksha/foliopulse",
+      "show": true
+    },
+    {
+      "id": "system-design-case-studies",
+      "kind": "writing",
+      "name": "System design case studies",
+      "blurb": "System design problems worked through in depth, with recorded decisions.",
+      "url": "https://github.com/sachinksha/system-design-case-studies",
+      "source": "https://github.com/sachinksha/system-design-case-studies",
+      "show": true
+    }
+  ]
+}

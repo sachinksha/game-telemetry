@@ -1,0 +1,17 @@
+# Cloudflare Worker + D1 database (both on the free plan). Setup steps are in README.md.
+name = "game-telemetry"
+main = "src/worker.ts"
+compatibility_date = "2026-12-01"
+workers_dev = true
+
+[vars]
+ALLOWED_ORIGINS = "https://spicy-rummy.fly.dev,https://spicy-rummy.vercel.app,https://ludo-game-flame.vercel.app,https://star-hop-game.vercel.app"
+APPS = "spicy-rummy,ludo,star-hop"
+ALLOW_LOCALHOST = "1"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "game-telemetry"
+# Filled in by `npx wrangler d1 create game-telemetry` (README.md, step 2).
+database_id = "REPLACE_WITH_DATABASE_ID"
+migrations_dir = "migrations"
