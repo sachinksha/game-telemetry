@@ -11,12 +11,12 @@ function sample() {
   const { db } = fakeD1();
   const insert = db.prepare(
     `INSERT INTO events (received_at, app, app_version, build, schema, install_id, session_id, seq, t, type, country, region, data)
-     VALUES (?, 'spicy-rummy', '1.0.0', 'abc1234', 1, ?, ?, ?, ?, ?, ?, NULL, ?)`,
+     VALUES (?, ?, '1.0.0', 'abc1234', 1, ?, ?, ?, ?, ?, ?, NULL, ?)`,
   );
   let seq = 0;
-  const add = (session: string, type: string, data: object, country = 'IN') => {
+  const add = (session: string, type: string, data: object, country = 'IN', app = 'spicy-rummy') => {
     seq += 1;
-    insert.run(Date.now(), `install-${session}`, `session-${session}`, seq, seq, type, country, JSON.stringify(data));
+    insert.run(Date.now(), app, `install-${session}`, `session-${session}`, seq, seq, type, country, JSON.stringify(data));
   };
   add('a', 'session_start', { ua: 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) Mobile Safari/604.1', touch: true, screen: [390, 844], host: 'spicy-rummy.fly.dev', referrer: null, ref: 'ludo' });
   add('b', 'session_start', { ua: 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/140.0 Safari/537.36', touch: false, screen: [1920, 1080], host: 'spicy-rummy.vercel.app', referrer: 'google.com', ref: null }, 'US');
@@ -31,6 +31,17 @@ function sample() {
   add('b', 'game_leave', { gameId: 'g3', dealIndex: 0, phase: 'turn' });
   add('b', 'error', { fingerprint: 'f1', message: 'x is undefined' });
   add('b', 'link_click', { target: 'ludo', place: 'more-projects' });
+  // Ludo: a bot won one game; a person won another, reported by both devices of an online game; one ended early.
+  const ludo = (session: string, type: string, data: object) => add(session, type, data, 'IN', 'ludo');
+  const board = { players: 2, humans: 1, bots: [null, 'hunter'], botVersion: 1, resumed: false };
+  ludo('c', 'game_start', { ...board, gameId: 'l1', mode: 'bots' });
+  ludo('c', 'game_end', { gameId: 'l1', winners: [1, 0], winnerKinds: ['hunter', 'person'], early: false });
+  ludo('c', 'game_start', { ...board, gameId: 'o1', mode: 'online' });
+  ludo('d', 'game_start', { ...board, gameId: 'o1', mode: 'online' });
+  ludo('c', 'game_end', { gameId: 'o1', winners: [0, 1], winnerKinds: ['person', 'hunter'], early: false });
+  ludo('d', 'game_end', { gameId: 'o1', winners: [0, 1], winnerKinds: ['person', 'hunter'], early: false });
+  ludo('c', 'game_start', { ...board, gameId: 'l2', mode: 'bots' });
+  ludo('c', 'game_end', { gameId: 'l2', winners: [0, 1], winnerKinds: ['person', 'hunter'], early: true });
   db.prepare(`INSERT INTO reports (received_at, app, app_version, build, install_id, session_id, category, message, context) VALUES (1, 'spicy-rummy', '1.0.0', 'abc', 'i', 's', 'blocked', 'Stuck', '{"record":{}}')`).run();
   return db;
 }
@@ -50,6 +61,10 @@ describe('saved queries', () => {
     expect(run('06-winners.sql').map((r) => [r.winner_kind, r.deals_won])).toEqual(expect.arrayContaining([['person', 1], ['hard', 1]]));
     expect(run('07-where-players-stop.sql').map((r) => r.how).sort()).toEqual(['app_hidden', 'game_leave']);
     expect(run('08-errors.sql')[0]).toMatchObject({ fingerprint: 'f1', sessions: 1 });
+    expect(run('11-board-game-winners.sql').map((r) => [r.mode, r.winner_kind, r.games_won])).toEqual([
+      ['bots', 'hunter', 1],
+      ['online', 'person', 1],
+    ]);
     expect(run('09-reports.sql')[0]).toMatchObject({ category: 'blocked', has_record: 1 });
   });
 });

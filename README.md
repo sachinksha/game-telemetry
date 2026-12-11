@@ -27,11 +27,15 @@ No cookies, no accounts, no IP addresses: the Worker reads the country Cloudflar
 
 ## Analyse
 
+**From the terminal** (Wrangler signed in with `npx wrangler login`):
+
 ```sh
 npm run query -- queries/01-players.sql      # any file in queries/
 npm run db:export -- backup.sql              # whole database, for sqlite3 or DuckDB on your machine
 npx wrangler d1 execute game-telemetry --remote --command "SELECT type, COUNT(*) FROM events GROUP BY type"
 ```
+
+**In the browser:** Cloudflare dashboard → Storage & Databases → D1 → `game-telemetry` → Console. Paste any file from `queries/`.
 
 | Question | Query |
 |---|---|
@@ -40,13 +44,21 @@ npx wrangler d1 execute game-telemetry --remote --command "SELECT type, COUNT(*)
 | Which devices? | `03-devices.sql` |
 | Which setups, solo or online, which bots? | `04-setups.sql` |
 | Are games finished, and how long do they take? | `05-completion.sql` |
-| Who wins, and how often do easy and hard bots win? | `06-winners.sql` |
+| Who wins rummy deals, and how often do easy and hard bots win? | `06-winners.sql` |
 | Where do players stop? | `07-where-players-stop.sql` |
 | Which errors, how widely? | `08-errors.sql` |
 | Which bug reports to fix first? | `09-reports.sql` |
 | Where do players come from, which links do they follow? | `10-traffic.sql` |
+| Who wins Ludo and Star Hop games, by bot style? | `11-board-game-winners.sql` |
 
 When comparing releases, filter or group by `app_version`. For bot win rates, split by `botVersion`.
+
+### Errors and bug reports
+
+- **Errors** are caught automatically: uncaught errors and rejected promises, each kind once and at most five a session, with a `fingerprint` so the same bug from many players groups together. Spicy Rummy also sends `bot_error` when the engine rejects a bot's move. `08-errors.sql` sorts them by how many sessions they touched: fix the widest first, and check `app_version` to see whether a release fixed one.
+- **Bug reports** come from each game's "Report a problem" link: a category, the player's message, an optional contact, and context (device, the last 30 events, recent errors, and the game itself unless the player unticks it). `09-reports.sql` lists them most urgent first: `blocked` (couldn't keep playing), then `wrong`, then `idea`, newest first. Mark one done with `UPDATE reports SET status = 'fixed' WHERE id = …`.
+- **Replaying a reported game:** Spicy Rummy's record pastes into the game's "Load a game record" box. Ludo and Star Hop records are the starting state plus every action; `replay(initial, actions)` in the game's `src/game/history.ts` rebuilds the exact position (for example in a test that reproduces the bug).
+- If a report can't reach the collector, the game offers a prefilled GitHub issue instead.
 
 ## Free-plan limits
 

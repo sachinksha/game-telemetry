@@ -52,6 +52,24 @@ Seats are numbers from 0; `seat` is the reporting player's own seat. `gameId` st
 
 `pageState` for `app_hidden`: `screen` (`setup`, `lobby`, `game`), `mode`, `gameId`, `dealIndex`, `phase`, `moves`.
 
+## ludo and star-hop
+
+The two board games send the same events; Star Hop adds teams. Seats are numbers from 0 in the game's own seat order; `seat` is this device's seat (the seat marked *you*, the guest's colour online, or the first person on a shared device), null if it has none. Names typed for seats are never sent: records carry `P1`, `P2`, ….
+
+`mode` is `bots` (one person with bots), `local` (several people on one device) or `online` (anyone playing from another device). `role` is `local`, `host` or `guest`. A local game's `gameId` is random and kept in localStorage, so a refresh resumes the same id. An online game's id comes from its starting position, so the host and every guest report the same id; count it once.
+
+| type | when | data |
+|---|---|---|
+| `game_start` | a game appears (new, resumed after a refresh with `resumed: true`, or joined as a guest) | `gameId`, `mode`, `role`, `seat`, `players`, `humans`, `colors` [per seat], `bots` (style per seat: `balanced`, `hunter`, `guardian`, `racer`; null for people), `teams` (star-hop: team per seat or null), `rules`, `botVersion`, `resumed`, `moves` |
+| `game_end` | the game is over | `gameId`, `mode`, `seat`, `winners` (seats in finishing order), `winnerKinds` (`person` or the bot style, per finishing place), `winnerTeams` (star-hop), `seatRank` (this device's place), `early` (ended with End game, unfinished seats ranked by progress), `takeovers` (bots that took over a seat after someone left), `progress` (pieces home per seat), `rolls`, `moves`, `durationMs`, `resumed` |
+| `game_leave` | the player leaves an unfinished game | `gameId`, `mode`, `role`, `seat`, `phase`, `finished` (players already home), `progress`, `rolls`, `moves`, `durationMs` |
+| `game_record` | 20% of finished `bots` games | `gameId`, `initial` (starting state, names removed), `actions` (every roll and move: replays the game exactly) |
+| `link_click` | a link to another project | `target`, `place` |
+
+`durationMs` counts from when this page first saw the game, so a resumed game's time starts at the resume. `pageState` for `app_hidden`: `screen` (`setup`, `lobby`, `join`, `game`), and in a game `mode`, `gameId`, `phase`, `moves`, `finished`.
+
+Bug reports from these games attach `game` (id, mode, role, seat, phase, whose turn, moves) and `record` (starting state without names, and every action), unless the player unticks it.
+
 ## Adding a new app
 
 1. Add its name to `APPS` and its site to `ALLOWED_ORIGINS` in `wrangler.toml`, and deploy.
