@@ -12,6 +12,6 @@ ALLOW_LOCALHOST = "1"
 [[d1_databases]]
 binding = "DB"
 database_name = "game-telemetry"
-# Filled in by `npx wrangler d1 create game-telemetry` (README.md, step 2).
-database_id = "REPLACE_WITH_DATABASE_ID"
+# From `npx wrangler d1 create game-telemetry` (README, step 2).
+database_id = "1c64b8e1-da68-4ead-b024-eae74b1f3392"
 migrations_dir = "migrations"
