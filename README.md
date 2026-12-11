@@ -17,6 +17,10 @@ No cookies, no accounts, no IP addresses: the Worker reads the country Cloudflar
 | `GET /v1/stats?app=spicy-rummy` | public totals: games finished, browsers, countries (cached for 6 hours) |
 | `GET /v1/projects` | [`src/projects.json`](src/projects.json), the projects the games link to |
 
+### Changing the project list
+
+Edit [`src/projects.json`](src/projects.json) (`show: false` hides a project), run `npm run deploy`, then `node scripts/sync-projects.mjs`. Each game shows a built-in copy first, so the list appears even offline or behind an ad blocker, then refreshes it from `/v1/projects`. The deploy updates the live games straight away; the script keeps their built-in copies current for the next release of each game.
+
 ## Set up (once)
 
 1. A free [Cloudflare account](https://dash.cloudflare.com/sign-up), then `npx wrangler login`.

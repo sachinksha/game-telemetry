@@ -75,4 +75,4 @@ Bug reports from these games attach `game` (id, mode, role, seat, phase, whose t
 1. Add its name to `APPS` and its site to `ALLOWED_ORIGINS` in `wrangler.toml`, and deploy.
 2. Copy `client/telemetry.ts` into the app unchanged, and create one client with `createTelemetry({ endpoint, app, appVersion, build, pageState })`.
 3. Track the game's own events (start, end, leave, the result of each round), raw, and document them in a section here.
-4. Add the app to `src/projects.json` so the other games link to it.
+4. Add the app to `src/projects.json` so the other games link to it, deploy, and run `node scripts/sync-projects.mjs` to refresh each game's built-in copy (add the new game to the script's list first).
