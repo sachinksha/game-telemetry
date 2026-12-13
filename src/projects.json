@@ -25,7 +25,7 @@
       "kind": "game",
       "name": "Star Hop",
       "blurb": "A marble race for 2 to 6 players, with shortcuts across the stars.",
-      "url": "https://star-hop-game.vercel.app/",
+      "url": "https://starhop.sachinkiranshah.com/",
       "source": "https://github.com/sachinksha/star-hop",
       "show": true
     },
