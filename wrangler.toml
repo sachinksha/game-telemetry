@@ -5,7 +5,7 @@ compatibility_date = "2026-12-01"
 workers_dev = true
 
 [vars]
-ALLOWED_ORIGINS = "https://spicy-rummy.fly.dev,https://spicy-rummy.vercel.app,https://ludo-game-flame.vercel.app,https://star-hop-game.vercel.app"
+ALLOWED_ORIGINS = "https://spicy-rummy.fly.dev,https://spicy-rummy.vercel.app,https://ludo-game-flame.vercel.app,https://star-hop-game.vercel.app,https://ludo.sachinkiranshah.com"
 APPS = "spicy-rummy,ludo,star-hop"
 ALLOW_LOCALHOST = "1"
 
