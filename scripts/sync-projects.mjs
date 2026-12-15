@@ -1,5 +1,5 @@
 // Writes src/projects.json into each game as a built-in copy of the project list, so the
-// "More by Sachin" list shows even when the collector can't be reached (offline, or an ad
+// "More by Sachin" list and the Support sheet show even when the collector can't be reached (offline, or an ad
 // blocker that stops requests to an address with "telemetry" in it). The games still fetch
 // /v1/projects to pick up changes made since their last release.
 //
@@ -46,7 +46,7 @@ for (const game of GAMES) {
     '',
     `import type { ProjectList } from '${game.importFrom}'${s}`,
     '',
-    `export const BUILT_IN_PROJECTS: ProjectList = ${toTs({ author: list.author, projects: list.projects })}${s}`,
+    `export const BUILT_IN_PROJECTS: ProjectList = ${toTs({ author: list.author, support: list.support, projects: list.projects })}${s}`,
     '',
   ].join('\n');
   writeFileSync(join(dir, game.file), text);

@@ -15,11 +15,13 @@ No cookies, no accounts, no IP addresses: the Worker reads the country Cloudflar
 | `POST /v1/events` | a batch of events (JSON sent as `text/plain`, so there is no CORS preflight) |
 | `POST /v1/reports` | a bug report or idea |
 | `GET /v1/stats?app=spicy-rummy` | public totals: games finished, browsers, countries (cached for 6 hours) |
-| `GET /v1/projects` | [`src/projects.json`](src/projects.json), the projects the games link to |
+| `GET /v1/projects` | [`src/projects.json`](src/projects.json), the projects the games link to, plus the Support settings |
 
 ### Changing the project list
 
 Edit [`src/projects.json`](src/projects.json) (`show: false` hides a project), run `npm run deploy`, then `node scripts/sync-projects.mjs`. Each game shows a built-in copy first, so the list appears even offline or behind an ad blocker, then refreshes it from `/v1/projects`. The deploy updates the live games straight away; the script keeps their built-in copies current for the next release of each game.
+
+The same file holds the author's home page (`author.home`, the games' "About Sachin" link), each project's page on sachinkiranshah.com (`page`, empty if there is none) and the settings of the games' Support sheet (`support`: UPI ID, the name UPI apps show, the QR code's address and the Ko-fi page name). Changing a UPI ID or Ko-fi name is a deploy here, not a release of each game. An empty `upiId` or `kofi` hides that option; both empty hide Support. Play Store builds hide it anyway (`VITE_HIDE_SUPPORT=1`).
 
 ## Set up (once)
 
@@ -87,6 +89,10 @@ Each release has a version number (`version` in package.json) and a git tag like
 - **Major** (**2**.0.0): the events API or the database changes in a way older game builds or saved queries can't follow.
 
 To release, with everything committed: `npm version patch` (or `minor`, `major`) updates package.json, commits and tags it; then `git push --follow-tags`. Pushing a tag on its own never deploys.
+
+## Support
+
+If this is useful to you, you can [support the developer on Ko-fi](https://ko-fi.com/sachinkiranshah). It's entirely optional and doesn't unlock anything.
 
 ## License
 
