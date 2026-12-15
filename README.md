@@ -77,6 +77,16 @@ npm run typecheck
 npm run dev        # local Worker; needs `npm install-scripts approve workerd` once
 ```
 
+## Versions
+
+Each release has a version number (`version` in package.json) and a git tag like `v1.2.0`. Every push to `main` still deploys; the commit tells those deploys apart, and the version names the releases worth naming.
+
+- **Patch** (1.0.**1**): fixes only.
+- **Minor** (1.**1**.0): something new or changed that the games or whoever runs the queries would notice.
+- **Major** (**2**.0.0): the events API or the database changes in a way older game builds or saved queries can't follow.
+
+To release, with everything committed: `npm version patch` (or `minor`, `major`) updates package.json, commits and tags it; then `git push --follow-tags`. Pushing a tag on its own never deploys.
+
 ## License
 
 GPL-3.0-or-later
