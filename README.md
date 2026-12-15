@@ -54,6 +54,7 @@ npx wrangler d1 execute game-telemetry --remote --command "SELECT type, COUNT(*)
 | Which bug reports to fix first? | `09-reports.sql` |
 | Where do players come from, which links do they follow? | `10-traffic.sql` |
 | Who wins Ludo and Star Hop games, by bot style? | `11-board-game-winners.sql` |
+| Do players come back, and does a new release change that? | `12-return-rate.sql` |
 
 When comparing releases, filter or group by `app_version`. For bot win rates, split by `botVersion`.
 

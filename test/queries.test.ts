@@ -50,6 +50,11 @@ describe('saved queries', () => {
   const db = sample();
   const run = (file: string) => db.prepare(readFileSync(join(dir, file), 'utf8').replace(/;\s*(--[^\n]*\n?\s*)*$/, '')).all() as Record<string, unknown>[];
 
+  // scripts/query.mjs strips `--` comments line by line, so a `--` inside a string would break a query.
+  it.each(readdirSync(dir).filter((f) => f.endsWith('.sql')))('%s keeps -- out of its strings', (file) => {
+    expect(readFileSync(join(dir, file), 'utf8')).not.toMatch(/'[^'\n]*--[^'\n]*'/);
+  });
+
   it.each(readdirSync(dir).filter((f) => f.endsWith('.sql')))('%s runs', (file) => {
     expect(() => run(file)).not.toThrow();
   });
@@ -68,3 +73,35 @@ describe('saved queries', () => {
     expect(run('09-reports.sql')[0]).toMatchObject({ category: 'blocked', has_record: 1 });
   });
 });
+
+describe('12-return-rate.sql', () => {
+  // Visits spread over days, which the shared sample (all "now") can't show.
+  const { db } = fakeD1();
+  const insert = db.prepare(
+    `INSERT INTO events (received_at, app, app_version, build, schema, install_id, session_id, seq, t, type, country, region, data)
+     VALUES (?, 'star-hop', ?, 'abc1234', 1, ?, ?, 1, 1, ?, 'IN', NULL, '{}')`,
+  );
+  const DAY = 86_400_000;
+  const start = Date.UTC(2026, 10, 2, 12); // Monday 2 Nov 2026, long enough ago for a full week
+  const visit = (browser: string, day: number, type = 'session_start', version = '1.0.0') =>
+    insert.run(start + day * DAY, version, browser, `${browser}-${day}-${type}`, type);
+
+  visit('a', 0); visit('a', 0, 'game_start'); // a: plays on day 0, comes back and plays again on day 3
+  visit('a', 3); visit('a', 3, 'game_start');
+  visit('b', 1); visit('b', 20);               // b: comes back, but only after 19 days, and doesn't play
+  visit('c', 2);                                // c: never comes back
+  visit('d', 0, 'session_start', '1.1.0');      // d: first saw the next release, came back next day
+  visit('d', 1, 'session_start', '1.1.0');
+
+  const rows = db.prepare(readFileSync(join(dir, '12-return-rate.sql'), 'utf8').replace(/;\s*(--[^\n]*\n?\s*)*$/, '')).all() as Record<string, unknown>[];
+
+  it('counts, per first week and version, who came back, played again, or came back within a week', () => {
+    expect(rows).toEqual([
+      { app: 'star-hop', first_week: '2026-11-02', first_version: '1.0.0', new_browsers: 3, came_back: 2, came_back_pct: 66.7,
+        played_again: 1, with_full_week: 3, back_within_7_days: 1, back_within_7_days_pct: 33.3 },
+      { app: 'star-hop', first_week: '2026-11-02', first_version: '1.1.0', new_browsers: 1, came_back: 1, came_back_pct: 100,
+        played_again: 0, with_full_week: 1, back_within_7_days: 1, back_within_7_days_pct: 100 },
+    ]);
+  });
+});
+
