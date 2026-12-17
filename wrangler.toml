@@ -9,6 +9,10 @@ ALLOWED_ORIGINS = "https://spicy-rummy.fly.dev,https://spicy-rummy.vercel.app,ht
 APPS = "spicy-rummy,ludo,star-hop"
 ALLOW_LOCALHOST = "1"
 
+# Every night: delete events and reports older than KEEP_MONTHS (src/worker.ts). The privacy policies promise this.
+[triggers]
+crons = ["17 21 * * *"]
+
 [[d1_databases]]
 binding = "DB"
 database_name = "game-telemetry"

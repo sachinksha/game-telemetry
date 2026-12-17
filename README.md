@@ -6,7 +6,7 @@ Free, privacy-first analytics and bug reports for [@sachinksha](https://github.c
 - **Client:** [`client/telemetry.ts`](client/telemetry.ts), one dependency-free file (5 KB minified, 2.5 KB gzipped) that each game copies in. It queues events in localStorage and sends them in batches: every 20 events, every minute, at the end of a game, and with `sendBeacon` when the tab is hidden.
 - **Analysis:** SQL in [`queries/`](queries), one file per question, run with Wrangler.
 
-No cookies, no accounts, no IP addresses: the Worker reads the country Cloudflare attaches and drops the address. Players can opt out, and browsers that send Global Privacy Control or Do Not Track are never tracked. [docs/schema.md](docs/schema.md) lists every event.
+No cookies, no accounts, no IP addresses: the Worker reads the country and region Cloudflare attaches and drops the address. Players can opt out, and browsers that send Global Privacy Control or Do Not Track are never tracked. [docs/schema.md](docs/schema.md) lists every event.
 
 ## Endpoints
 
@@ -66,6 +66,15 @@ When comparing releases, filter or group by `app_version`. For bot win rates, sp
 - **Bug reports** come from each game's "Report a problem" link: a category, the player's message, an optional contact, and context (device, the last 30 events, recent errors, and the game itself unless the player unticks it). `09-reports.sql` lists them most urgent first: `blocked` (couldn't keep playing), then `wrong`, then `idea`, newest first. Mark one done with `UPDATE reports SET status = 'fixed' WHERE id = …`.
 - **Replaying a reported game:** Spicy Rummy's record pastes into the game's "Load a game record" box. Ludo and Star Hop records are the starting state plus every action; `replay(initial, actions)` in the game's `src/game/history.ts` rebuilds the exact position (for example in a test that reproduces the bug).
 - If a report can't reach the collector, the game offers a prefilled GitHub issue instead.
+
+### Keeping and deleting data
+
+A nightly job deletes events and reports older than 24 months (`KEEP_MONTHS` in `src/worker.ts`; the games' privacy policies state it, so change them together). When a player asks for their data to be deleted, they send the ID shown under **Privacy** in the game (Ludo shows it), or a report number, whose row has the `install_id`:
+
+```sql
+DELETE FROM events WHERE install_id = '…';
+DELETE FROM reports WHERE install_id = '…';
+```
 
 ## Free-plan limits
 

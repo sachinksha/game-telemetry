@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { handle, originAllowed, type Env } from '../src/worker.ts';
+import { deleteOld, handle, originAllowed, type Env } from '../src/worker.ts';
 import { fakeD1 } from './fakeD1.ts';
 
 const ORIGIN = 'https://spicy-rummy.fly.dev';
@@ -28,6 +28,21 @@ const batch = (events: unknown[], extra: Record<string, unknown> = {}) => ({
   sessionId: 'session-0001',
   events,
   ...extra,
+});
+
+describe('deleteOld', () => {
+  it('deletes events and reports older than 24 months and keeps the rest', async () => {
+    const { db, env, send } = setup();
+    await send('/v1/events', batch([{ seq: 1, t: 1, type: 'old' }, { seq: 2, t: 1, type: 'edge' }]));
+    const report = { app: 'ludo', appVersion: '1.0.0', build: 'abc1234', installId: 'install-0001', sessionId: 'session-0001', category: 'idea', message: 'hi', contact: null, context: {} };
+    expect((await send('/v1/reports', report)).status).toBe(200);
+    const now = Date.UTC(2028, 11, 17);
+    db.prepare("UPDATE events SET received_at = ? WHERE type = 'old'").run(Date.UTC(2026, 11, 17) - 1);
+    db.prepare("UPDATE events SET received_at = ? WHERE type = 'edge'").run(Date.UTC(2026, 11, 17));
+    expect(await deleteOld(env.DB, now)).toBe(2);
+    expect(db.prepare('SELECT type FROM events').all()).toEqual([{ type: 'edge' }]);
+    expect(db.prepare('SELECT COUNT(*) AS n FROM reports').get()).toEqual({ n: 0 });
+  });
 });
 
 describe('POST /v1/events', () => {

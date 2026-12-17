@@ -24,6 +24,9 @@ export type Env = {
 
 type Geo = { country: string | null; region: string | null };
 
+/** How long data is kept. The games' privacy policies state it: change them together. */
+export const KEEP_MONTHS = 24;
+
 const MAX_BODY = 256 * 1024;
 const STATS_TTL_S = 6 * 60 * 60;
 
@@ -35,7 +38,19 @@ export default {
   async fetch(request: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
     return handle(request, env, ctx, Date.now);
   },
+  async scheduled(_controller: ScheduledController, env: Env): Promise<void> {
+    const deleted = await deleteOld(env.DB, Date.now());
+    if (deleted) console.log(`Deleted ${deleted} rows older than ${KEEP_MONTHS} months`);
+  },
 } satisfies ExportedHandler<Env>;
+
+/** Deletes events and reports received more than KEEP_MONTHS ago. Returns how many rows went. */
+export async function deleteOld(db: D1Database, now: number): Promise<number> {
+  const before = new Date(now);
+  before.setUTCMonth(before.getUTCMonth() - KEEP_MONTHS);
+  const results = await db.batch(['events', 'reports'].map((table) => db.prepare(`DELETE FROM ${table} WHERE received_at < ?`).bind(before.getTime())));
+  return results.reduce((n, r) => n + (r.meta.changes ?? 0), 0);
+}
 
 export async function handle(request: Request, env: Env, ctx: Pick<ExecutionContext, 'waitUntil'>, now: () => number): Promise<Response> {
   const url = new URL(request.url);
