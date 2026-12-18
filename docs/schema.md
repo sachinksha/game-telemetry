@@ -30,7 +30,7 @@
 
 | type | when | data |
 |---|---|---|
-| `session_start` | first page load in a tab | `ua` (raw user agent), `lang`, `tz`, `screen` [w, h], `viewport`, `dpr`, `touch`, `standalone`, `host`, `referrer` (domain only), `ref` (`?ref=` parameter) |
+| `session_start` | first page load in a tab | `ua` (raw user agent), `lang`, `tz`, `screen` [w, h], `viewport`, `dpr`, `touch`, `standalone`, `host`, `referrer` (domain only), `ref` (`?ref=` parameter); plus each game's `sessionData`, e.g. Ludo's `platform` (`web` or `android`) |
 | `app_hidden` | tab hidden or closed | the app's `pageState()`, e.g. `screen`, `gameId`, `dealIndex`, `phase` |
 | `error` | uncaught error or rejected promise (each kind once, at most 5 a session) | `source`, `message`, `stack`, `fingerprint` |
 

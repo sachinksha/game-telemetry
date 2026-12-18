@@ -10,6 +10,7 @@
     "db:migrate": "wrangler d1 migrations apply game-telemetry --remote",
     "db:migrate:local": "wrangler d1 migrations apply game-telemetry --local",
     "query": "node scripts/query.mjs",
+    "snapshot": "node scripts/snapshot.mjs",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "query:local": "wrangler d1 execute game-telemetry --local --file",

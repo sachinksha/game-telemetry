@@ -20,6 +20,7 @@ function sample() {
   };
   add('a', 'session_start', { ua: 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) Mobile Safari/604.1', touch: true, screen: [390, 844], host: 'spicy-rummy.fly.dev', referrer: null, ref: 'ludo' });
   add('b', 'session_start', { ua: 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/140.0 Safari/537.36', touch: false, screen: [1920, 1080], host: 'spicy-rummy.vercel.app', referrer: 'google.com', ref: null }, 'US');
+  add('c', 'session_start', { ua: 'Mozilla/5.0 (Linux; Android 15; Pixel 8 Build/AP3A; wv) Chrome/140.0 Mobile Safari/537.36', touch: true, screen: [412, 915], host: 'localhost', referrer: null, ref: null });
   const start = { mode: 'bots', players: 3, deals: 3, bots: [null, 'easy', 'hard'], botVersion: 1, resumed: false, seat: 0 };
   add('a', 'game_start', { ...start, gameId: 'g1' });
   add('a', 'deal_end', { gameId: 'g1', dealIndex: 0, attempt: 0, counted: true, winner: 0, seat: 0 });
@@ -60,7 +61,8 @@ describe('saved queries', () => {
   });
 
   it('answer the questions they are for', () => {
-    expect(run('01-players.sql')[0]).toMatchObject({ sessions: 2, browsers: 2 });
+    expect(run('01-players.sql').map((r) => [r.platform, r.sessions])).toEqual(expect.arrayContaining([['web', 2], ['android', 1]]));
+    expect(run('10-traffic.sql').filter((r) => r.kind === 'arrival').map((r) => r.host).sort()).toEqual(['android', 'spicy-rummy.fly.dev', 'spicy-rummy.vercel.app']);
     expect(run('03-devices.sql').map((r) => [r.os, r.device])).toEqual(expect.arrayContaining([['iOS', 'phone'], ['Windows', 'desktop']]));
     expect(run('05-completion.sql')[0]).toMatchObject({ games: 3, finished: 1, left: 1, unfinished: 1, avg_minutes_when_finished: 10 });
     expect(run('06-winners.sql').map((r) => [r.winner_kind, r.deals_won])).toEqual(expect.arrayContaining([['person', 1], ['hard', 1]]));
