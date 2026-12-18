@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { deleteOld, handle, originAllowed, type Env } from '../src/worker.ts';
 import { fakeD1 } from './fakeD1.ts';
 
-const ORIGIN = 'https://spicy-rummy.fly.dev';
+const ORIGIN = 'https://rummy.sachinkiranshah.com';
 
 function setup() {
   const { d1, db } = fakeD1();

@@ -14,7 +14,7 @@ import { parseBatch, parseReport, type Batch, type Report } from './validate.ts'
 
 export type Env = {
   DB: D1Database;
-  /** Comma-separated origins allowed to send, e.g. "https://spicy-rummy.fly.dev,https://spicy-rummy.vercel.app". */
+  /** Comma-separated origins allowed to send, e.g. "https://rummy.sachinkiranshah.com,https://ludo.sachinkiranshah.com". */
   ALLOWED_ORIGINS: string;
   /** Comma-separated app names accepted, e.g. "spicy-rummy,star-hop,ludo". */
   APPS: string;
