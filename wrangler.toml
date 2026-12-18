@@ -4,6 +4,10 @@ main = "src/worker.ts"
 compatibility_date = "2026-12-01"
 workers_dev = true
 
+# Workers Logs: keeps console output (rejected batches, the nightly cleanup) for a few days, free.
+[observability]
+enabled = true
+
 [vars]
 ALLOWED_ORIGINS = "https://spicy-rummy.vercel.app,https://ludo-game-flame.vercel.app,https://star-hop-game.vercel.app,https://ludo.sachinkiranshah.com,https://starhop.sachinkiranshah.com,https://rummy.sachinkiranshah.com,https://localhost"
 APPS = "spicy-rummy,ludo,star-hop"

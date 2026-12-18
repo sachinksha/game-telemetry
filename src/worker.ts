@@ -68,32 +68,32 @@ export async function handle(request: Request, env: Env, ctx: Pick<ExecutionCont
   if (request.method !== 'POST' || (url.pathname !== '/v1/events' && url.pathname !== '/v1/reports')) {
     return json({ error: 'not-found' }, 404, cors);
   }
-  if (!originAllowed(origin, env)) return json({ error: 'origin' }, 403, cors);
-  if (!withinRate(request.headers.get('CF-Connecting-IP') ?? 'unknown', now())) return json({ error: 'rate' }, 429, cors);
+  if (!originAllowed(origin, env)) return rejected('origin', 403, cors, { origin });
+  if (!withinRate(request.headers.get('CF-Connecting-IP') ?? 'unknown', now())) return rejected('rate', 429, cors, { origin });
 
   const length = Number(request.headers.get('Content-Length') ?? 0);
-  if (length > MAX_BODY) return json({ error: 'too-large' }, 413, cors);
+  if (length > MAX_BODY) return rejected('too-large', 413, cors, { origin, length });
   const text = await request.text();
-  if (text.length > MAX_BODY) return json({ error: 'too-large' }, 413, cors);
+  if (text.length > MAX_BODY) return rejected('too-large', 413, cors, { origin, length: text.length });
 
   let body: unknown;
   try {
     body = JSON.parse(text);
   } catch {
-    return json({ error: 'json' }, 400, cors);
+    return rejected('json', 400, cors, { origin });
   }
   const apps = list(env.APPS);
   const geo = geoOf(request);
 
   if (url.pathname === '/v1/events') {
     const parsed = parseBatch(body, apps);
-    if (!parsed.ok) return json({ error: parsed.error }, 400, cors);
+    if (!parsed.ok) return rejected(parsed.error, 400, cors, { origin, path: url.pathname, ...summary(body) });
     const stored = await storeBatch(env.DB, parsed.value, geo, now());
     return json({ ok: true, stored }, 200, cors);
   }
 
   const parsed = parseReport(body, apps);
-  if (!parsed.ok) return json({ error: parsed.error }, 400, cors);
+  if (!parsed.ok) return rejected(parsed.error, 400, cors, { origin, path: url.pathname, ...summary(body) });
   const id = await storeReport(env.DB, parsed.value, geo, now());
   return json({ ok: true, id }, 200, cors);
 }
@@ -181,6 +181,30 @@ function withinRate(address: string, at: number): boolean {
   }
   entry.count += 1;
   return entry.count <= RATE_LIMIT;
+}
+
+/**
+ * Refuse a POST, and say why in the Worker's logs (wrangler tail, or Workers Logs in the dashboard).
+ * The browser drops a refused batch for good, so the log line is the only trace of it.
+ * It names the app, version and event types, never the event data.
+ */
+function rejected(error: string, status: number, headers: Record<string, string>, details: Record<string, unknown>): Response {
+  console.warn(JSON.stringify({ rejected: error, status, ...details }));
+  return json({ error }, status, headers);
+}
+
+/** What a refused body was, without its contents. */
+function summary(body: unknown): Record<string, unknown> {
+  if (typeof body !== 'object' || body === null) return {};
+  const b = body as Record<string, unknown>;
+  const events = Array.isArray(b.events) ? b.events : [];
+  return {
+    app: typeof b.app === 'string' ? b.app.slice(0, 40) : undefined,
+    appVersion: typeof b.appVersion === 'string' ? b.appVersion.slice(0, 40) : undefined,
+    events: events.length,
+    types: [...new Set(events.map((e) => (typeof e === 'object' && e && typeof (e as { type?: unknown }).type === 'string' ? (e as { type: string }).type.slice(0, 40) : '?')))].slice(0, 20),
+    largest: events.reduce((n: number, e) => Math.max(n, JSON.stringify((e as { data?: unknown })?.data ?? {}).length), 0),
+  };
 }
 
 function json(value: unknown, status: number, headers: Record<string, string>): Response {
